@@ -736,4 +736,17 @@ appId: CdpInspectorApp
             Assert.NotEmpty(steps);
         }
     }
+
+    [Fact]
+    public void Parse_SelfReferencingAnchorAsMappingKey_DoesNotOverflowTheStack()
+    {
+        // GHSA-r5w3-c3gf-w53h: YamlDotNet < 18.1.2 overflows the stack hashing this key, which kills the test host.
+        string yaml = "&a [*a]: x\n";
+
+        var steps = TestStudioYamlParser.Parse(yaml, out var appId, out var description);
+
+        Assert.Empty(steps);
+        Assert.Equal("", appId);
+        Assert.Equal("", description);
+    }
 }
